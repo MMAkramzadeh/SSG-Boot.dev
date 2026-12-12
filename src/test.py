@@ -1,7 +1,7 @@
-from textnode import TextNode, TextType, split_nodes_delimiter
+from textnode import extract_markdown_images, extract_markdown_links
 
-node1 = TextNode("This is our Text with a `Code Block` inside it", TextType.TEXT)
+text = "This is text with a [rick roll](https://i.imgur.com/aKaOqIh.gif) and [obi wan](https://i.imgur.com/fJRm4Vk.jpeg)"
 
-print(split_nodes_delimiter([node1], "`", TextType.CODE))
+print(extract_markdown_links(text))
 
 print("I Fucking Ran!")

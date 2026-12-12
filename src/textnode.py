@@ -1,3 +1,4 @@
+import re
 from enum import Enum
 
 from htmlnode import LeafNode
@@ -87,3 +88,13 @@ def split_nodes_delimiter(
                 splited_list.append(TextNode(part, text_type))
 
     return splited_list
+
+
+def extract_markdown_images(text: str) -> list[tuple[str]]:
+    matches = re.findall(r"\!\[(.*?)\]\((.*?)\)", text)
+    return matches
+
+
+def extract_markdown_links(text: str) -> list[tuple[str]]:
+    matches = re.findall(r"\[(.*?)\]\((.*?)\)", text)
+    return matches
