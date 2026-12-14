@@ -90,11 +90,69 @@ def split_nodes_delimiter(
     return splited_list
 
 
-def extract_markdown_images(text: str) -> list[tuple[str]]:
+def extract_markdown_images(text: str) -> list[tuple[str, str]]:
     matches = re.findall(r"\!\[(.*?)\]\((.*?)\)", text)
     return matches
 
 
-def extract_markdown_links(text: str) -> list[tuple[str]]:
+def extract_markdown_links(text: str) -> list[tuple[str, str]]:
     matches = re.findall(r"\[(.*?)\]\((.*?)\)", text)
     return matches
+
+
+def split_nodes_image(old_nodes: list[TextNode]) -> list[TextNode]:
+    if not old_nodes:
+        return []
+
+    result: list[TextNode] = []
+    for node in old_nodes:
+        if node.text_type is not TextType.TEXT:
+            result.append(node)
+            continue
+        if not node.text:
+            continue
+
+        text_copy = node.text
+        while text_copy:
+            targets = extract_markdown_images(text_copy)
+            if targets:
+                delimiter = f"![{targets[0][0]}]({targets[0][1]})"
+                parts = text_copy.split(delimiter, 1)
+                if parts[0]:
+                    result.append(TextNode(parts[0], TextType.TEXT))
+                result.append(TextNode(targets[0][0], TextType.IMAGE, targets[0][1]))
+                text_copy = parts[1] if len(parts) > 1 else ""
+            else:
+                if text_copy:
+                    result.append(TextNode(text_copy, TextType.TEXT))
+                break
+    return result
+
+
+def split_nodes_link(old_nodes: list[TextNode]) -> list[TextNode]:
+    if not old_nodes:
+        return []
+
+    result: list[TextNode] = []
+    for node in old_nodes:
+        if node.text_type is not TextType.TEXT:
+            result.append(node)
+            continue
+        if not node.text:
+            continue
+
+        text_copy = node.text
+        while text_copy:
+            targets = extract_markdown_links(text_copy)
+            if targets:
+                delimiter = f"[{targets[0][0]}]({targets[0][1]})"
+                parts = text_copy.split(delimiter, 1)
+                if parts[0]:
+                    result.append(TextNode(parts[0], TextType.TEXT))
+                result.append(TextNode(targets[0][0], TextType.LINK, targets[0][1]))
+                text_copy = parts[1] if len(parts) > 1 else ""
+            else:
+                if text_copy:
+                    result.append(TextNode(text_copy, TextType.TEXT))
+                break
+    return result
